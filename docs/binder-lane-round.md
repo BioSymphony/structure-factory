@@ -35,7 +35,9 @@ You and your agent choose the target and site, bounded stages, tool identities, 
 
 ## Quick Start
 
-Run from the repository root:
+Install Structure Factory from the repository root in a Python 3.10+ environment
+with `python -m pip install -e .`. Use the upstream tool's supported environment
+for the model itself. Run the following from the repository root:
 
 ```bash
 bsf binder-lane menu --workspace .
@@ -55,16 +57,10 @@ bsf binder-lane preflight --workspace . .runtime/pd-l1-binder-round/run
 bsf binder-lane run --workspace . .runtime/pd-l1-binder-round/run
 bsf binder-lane report --workspace . .runtime/pd-l1-binder-round/run
 
-bsf binder-lane round-decision \
-  .runtime/pd-l1-binder-round/plan.json \
-  --workspace . \
-  --history .runtime/pd-l1-binder-round/round-history.json \
-  --out .runtime/pd-l1-binder-round/round-decision.json
-
 bsf binder-lane adapters --workspace .
-bsf binder-lane adapter boltz-local-v1 \
+bsf binder-lane adapter supplied-backbone-v1 \
   --workspace . \
-  --run-root .runtime/pd-l1-binder-round/boltz \
+  --run-root .runtime/pd-l1-binder-round/backbone-check \
   --operation readiness \
   --dry-run
 ```
@@ -98,7 +94,12 @@ Run `target-check` before `prepare-execution`. Then write a stage-settings JSON 
 }
 ```
 
+This example configures one filter. Supply bindings for every selected filter
+in each requested arm to produce a runnable controller request.
+
 When a later adapter consumes an earlier adapter's file or directory bundle, add `input_handoffs` to the later selector. Each handoff names an earlier runnable `source_selector`, one `source_output_id`, and the downstream path placeholder as `destination_binding`. The selected output contract determines whether the source is a file or directory.
+
+Source selectors for automatic input handoffs currently accept lowercase letters, digits, dots, underscores and hyphens. A variant selector containing `@` requires a separately prepared file handoff.
 
 The controller accepts exactly one matched artifact for each handoff. For a file, it verifies the same-run source receipt, hash, size, and record count before it copies the file. For a directory, the adapter receipt lists every member's relative path, hash, byte count, and record count. The controller verifies the complete member list and aggregate hash, copies the members to a temporary directory, and promotes the complete bundle to the downstream stage root. It rejects symbolic links, path escapes, overlapping handoff destinations, and existing destination paths. A handoff does not infer member names or expose absolute paths in the controller receipt.
 
@@ -122,17 +123,33 @@ If a selected stage lacks a runnable adapter or complete bindings, the command r
 
 ## Run Tools Through Adapters
 
+To use a tool directly, your agent installs it using the linked upstream guide,
+runs the tool in its own environment, and validates the returned files. You
+can also use `target-check` to check a plan's input and `closeout` to record
+validated outputs from a native run. The instructions below apply when
+`bsf` launches the command.
+
 The shipped registry is [`../references/binder-execution-adapters.json`](../references/binder-execution-adapters.json). The Boltz, supplied-backbone, status-filter, and diversity-filter records contain complete fixed-argument commands. ESMFold2 full and Fast remain `adapter_required` pending a port and dry run against the recorded package interface. Other records describe stable inputs and outputs even when this repository does not bundle a command for that installation.
 
 `adapter_required` means that the repository has no bundled command for that installation. Supply a validated registry below `.runtime/` for an installed program, API client, cloud client, scheduler, or container entry point, or select a platform-skill route. Each adapter declares the supported tool and variant identities plus backend and execution-method pairs. A runnable record also declares a literal program, typed placeholders, argument arrays, environment-variable names, network policy, expected outputs, and public evidence. Keep credential values, service addresses, and private resource identifiers in runtime state.
 
-Use an ignored project-local directory such as `.runtime/tools/<tool-id>` for a reusable local installation. Point the adapter's declared environment variables to that directory. Do not use `/tmp` as the tool root for a reusable installation.
+Use the [adapter schema](../schemas/binder-execution-adapters.schema.json) and a
+bundled command as examples. A controller-ready record uses `local_argv` and
+`implementation_status: ready`. Pass a literal executable and arguments as
+separate tokens. Use a packaged entry point for code that needs an interpreter.
+
+Activate the tool environment or add its executable directory to `PATH` before
+starting `bsf`. The adapter names a bare executable. The child process gets
+`PATH`, `LANG`, a run-specific home and temporary directory, and the variables
+named in the adapter's `required_environment_names`. Declare variables for
+shared model caches if the upstream tool needs them. Pass the selected registry
+with `--registry` on each adapter command.
 
 Run a local adapter in three steps:
 
 1. Write its bindings as a JSON object below `.runtime/`. Path bindings resolve below the adapter run root.
 2. Dry-run the adapter to validate its registry, bindings, program lookup, environment-variable names, output contract, and receipt path.
-3. Add `--authorize-local-execution` to start the program. The executor writes process output to a local `.runtime/` log, passes no shell, and records no argument or environment values in the receipt.
+3. Check the selected tool's network use and model terms, then add `--authorize-local-execution` to start the standalone adapter. The executor writes process output to a local `.runtime/` log, passes no shell, and records no argument or environment values in the receipt.
 
 For `boltz-local-v1`, the bindings file has this shape:
 
@@ -186,7 +203,7 @@ bsf binder-lane execute .runtime/pd-l1-binder-round/controller-request.json \
   --dry-run
 ```
 
-For a real local run, add `--authorize-local-execution`. Add `--authorize-network` only when a selected adapter requires network review. Add `--authorize-license-gates` only after the selected use passes terms review. The controller stops dependent stages after a readiness or output-contract failure and writes a sanitized receipt.
+For a controller run with `execute`, add `--authorize-local-execution`. Add `--authorize-network` only when a selected adapter requires network review. Add `--authorize-license-gates` only after the selected use passes terms review. The controller stops dependent stages after a readiness or output-contract failure and writes a sanitized receipt.
 
 For an API or cloud route, use a user-selected client as the literal program, declare its matching `supported_routes` pair, and set `network_policy` to `runtime_review_required`. A missing program or environment-variable name is a readiness result. Configure the selected route, then rerun the dry run.
 
@@ -309,7 +326,7 @@ The route identity is fixed per provider class: `workstation` for `local`, `host
 
 Missing credential keys or an adapter are readiness states. The dispatcher returns a `blocked` outcome and invokes nothing. A real dispatch requires `authorization="authorize_remote_dispatch"`; without it the dispatcher raises before an adapter call. `dry_run=True` returns a `planned` outcome with the same readiness checks and no adapter call.
 
-The built-in operation registry covers the common binder stack. To use another reviewed tool, pass `--operations` with a JSON object below the workspace that maps tool IDs to allowed operation names, for example `{ "selected-tool": ["toolcheck", "predict"] }`. This extends tool selection without weakening the fixed request shape. Provider-specific authentication, endpoints, resource identifiers, and transport code remain in the user's runtime environment.
+The built-in remote operations cover Boltz, ESMFold2 (full and Fast), ipSAE, ProteinMPNN and RFdiffusion3. To use another reviewed tool, pass `--operations` with a JSON object below the workspace that maps tool IDs to allowed operation names, for example `{ "selected-tool": ["toolcheck", "predict"] }`. This extends tool selection without weakening the fixed request shape. Provider-specific authentication, endpoints, resource identifiers, and transport code remain in the user's runtime environment.
 
 ## Verify The Target Before Generation
 
@@ -370,7 +387,7 @@ The capability ledger distinguishes three evidence levels:
 - `documented`: a public tool card or workflow document describes it
 - `contract_checked`: a public local contract or toolcheck module exists
 
-These evidence levels describe the public documentation. `execution_available` records whether the repository contains a validated adapter contract, and `runtime_status` records the local check.
+These evidence levels describe the documented tool. The menu reports the ledger's `execution_available` value and sets `runtime_status` to `not_checked`. Run the selected binding's readiness check in the actual environment.
 
 ### Controls And Constraints
 
@@ -437,7 +454,7 @@ bsf binder-lane closeout \
   --exit-code 0
 ```
 
-The declaration is a JSON list of `artifact_id` and run-root-relative `path` pairs. `closeout` fails when an output is missing, extra, empty, outside the run root, or reached through a symbolic link.
+The declaration is a JSON list of `artifact_id` and run-root-relative `path` pairs. `closeout` checks the file inventory, byte sizes, hashes, and path containment. Declare every file under the artifact root or place only selected outputs there. Parse the scientific files and check that required outputs contain data before closeout. A zero-byte file can also have a valid hash.
 
 Run `round-decision` on the sequential round history to produce a machine-readable `continue` or `stop` decision. The command checks the primary metric, spend ceiling, stopping rule, and maximum round count without making a provider call.
 
@@ -474,7 +491,14 @@ A person can point Claude Code, Codex, or another agent at this repository and a
 Use the binder-lane-round skill. Work with me to select a public target and bounded site, study mode, tool mix, execution route, license posture, budget, runtime cap, round count, primary metric, and stopping rule. Run target verification before generation. Materialize and preflight the handoff, then dry-run selected local adapters or the local controller. For a remote route, validate the request and identify the user-supplied dispatcher. Before a real start, show the approval needed for the named paid launch, non-public upload, terms acceptance, or large or license-gated download.
 ```
 
-To use a different tool or backend, edit the request, then rerun `plan-request`. Add its execution record to a registry below `.runtime/`; the public registry schema does not restrict adapters to the bundled tool list.
+Your agent can run a tool directly using the upstream instructions in its card.
+For a single call through `bsf binder-lane adapter`, supply a runnable record
+in a runtime registry and select it with `--registry`. For a planned round,
+`plan-request` also checks the selected tool and role against the capability
+ledger. Use `menu --ledger` to inspect a custom ledger and pass the same
+ledger to `plan-request --ledger`. Software rows must match a software registry ID
+and its license gate. Supply the corresponding execution
+registry when preparing and running the stages.
 
 ## Result Boundaries
 

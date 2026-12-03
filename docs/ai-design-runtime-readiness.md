@@ -1,51 +1,67 @@
 # AI Design Runtime Readiness
 
-This note defines runtime checks for Boltz, Genie 3, and ESMFold2 lanes. The science contract is provider-neutral. The user can route a lane through local, FAL, Modal, RunPod, Lambda Cloud, AWS Batch, neocloud, generic cloud, or SSH/HPC compute when a validated adapter satisfies the same output contract.
+This note defines runtime checks for BioIR, native Boltz, Genie 3, and ESMFold2
+lanes. The science contract is provider-neutral. A validated adapter can route
+a lane through local, FAL, Modal, RunPod, Lambda Cloud, AWS Batch, neocloud,
+generic cloud, or SSH/HPC compute under the same output contract.
 
 ## Upstream Facts Checked
 
-- This repository pins Boltz 2.2.1. Upstream recommends a fresh Python environment and `pip install boltz[cuda] -U`; PyPI records Python `>=3.10,<3.13` and the `cuda` extra. See [Boltz README](https://github.com/jwohlwend/boltz) and [Boltz PyPI](https://pypi.org/project/boltz/).
+- This repository pins native Boltz 2.2.1. PyPI records Python `>=3.10,<3.13`
+  and the `cuda` extra. [Boltz README](https://github.com/jwohlwend/boltz),
+  [Boltz PyPI](https://pypi.org/project/boltz/2.2.1/)
 - Use YAML for Boltz prediction input. Upstream accepts FASTA, but the prediction docs mark FASTA deprecated. Runtime cofold lanes write `target.yaml`; per-variant model-comparison lanes write `variant.yaml`. See [Boltz prediction docs](https://github.com/jwohlwend/boltz/blob/main/docs/prediction.md).
-- Boltz `--cache` defaults to `~/.boltz` and respects `BOLTZ_CACHE`; Structure Factory passes `--cache` to the declared weights/cache directory so first-run downloads are visible in the artifact ledger.
-- Boltz `--use_msa_server` calls the mmseqs2/ColabFold service. Use it only for public sequences or an issue that explicitly permits external MSA service use. For private targets, set `STRUCTURE_FACTORY_BOLTZ_USE_MSA_SERVER=0`, accept lower-accuracy single-sequence mode, or provide precomputed MSAs.
+- The bundled Boltz command supplies the input and output directory. It uses
+  the installed Boltz cache defaults under the executor's run-specific home.
+  A custom binding can pass `--cache`
+  explicitly to select a different cache.
+- The bundled command omits `--use_msa_server`. Your agent can supply prepared
+  alignments or select a supported single-sequence input. Adding that flag to a
+  native command enables the external MSA service for the submitted sequences.
 - Boltz affinity outputs are small-molecule/protein oriented. Upstream cautions that affinity predictions involving RNA/DNA targets are unreliable. For binder campaigns against RNP or nucleic-acid-containing targets, treat Boltz as a structure/interface comparison first; affinity statements stay capped at `computational_candidate`.
 - Genie 3 upstream setup creates a `genie3` conda environment and installs ColabFold into that environment. See [Genie 3 setup docs](https://github.com/aqlaboratory/genie3).
 - Genie 3 upstream download defaults fetch both pretrained weights and training data; Structure Factory blocks training data by default and pins HF downloads by revision when enabled.
 - Genie 3 binder design supports single-node multi-device, multi-node sharding, beam search, iterative design, and `genie3 status`. Its evaluator writes `info.csv`, `success_info.csv`, successful binders, and successful complexes. Use these files as cloud shard and reduce artifacts.
 - Biohub's ESM README describes two execution paths: the Biohub Platform API and local Hugging Face weights. This repository records both. Use Hugging Face weights for the first cloud canary to avoid API-token and API-cost uncertainty.
-- Track the native `biohub/ESMFold2` and `biohub/ESMFold2-Fast` checkpoints plus the official Transformers-native `biohub/ESMFold2-hf` full-model checkpoint. The bundled wrapper uses the pinned Biohub `esm` source. A user can bind the Transformers route through another validated adapter.
+- Track the native `biohub/ESMFold2` and `biohub/ESMFold2-Fast` checkpoints and
+  the Transformers-native `biohub/ESMFold2-hf` full-model checkpoint. The
+  retained ESM wrapper requires a port to the selected package before it can
+  serve as a binder-executor adapter.
 - Hugging Face metadata checked on 2026-08-28 reported `biohub/ESMFold2-Fast` revision `0438ea0d932a314950665e0b4d0af4322ae88250`, `biohub/ESMFold2` revision `e1e189d0f5fb70c2693da2332eca4443c0ccccd6`, `biohub/ESMC-6B` revision `89c554c46a44d825fbfbe3ce2a6bdc539770bdaa`, and `biohub/ESMFold2-hf` revision `bce015efb23b5dc604842d0ab5c2bbb02c7bd3ee`. The official Transformers docs state that ESMFold2 support was contributed on 2026-08-19, that the checkpoint bundles ESMC, and that the `main` documentation requires a source install until the feature reaches a stable release.
 - Biohub ESM source HEAD checked on 2026-05-28 differed from the short install ref in the public README. Operator packets must pin a full source commit SHA deliberately rather than following a floating branch.
 
-## Prediction Runtime Applicability
+## BioIR Runtime Applicability
 
 Record scientific model and checkpoint, inference runtime, complete data
-pipeline, and validated adapter as separate identities. Check the selected
-installed version's input preparation and output contract before routing a
-stage. The public BioIR
-[support matrix](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/fd5ccc2bab0d50e6d0bb0279c411fec9a2b7b9fd/docs/ref/support-matrix.md),
-reviewed on 2026-09-30 at the linked source pin, distinguishes these surfaces:
+pipeline, and validated adapter as separate identities. The latest stable
+wheel reviewed on December 2, 2026 is 0.2.2. Use the [BioIR tool card](../tools/bioir.md)
+to match the exact operation and checkpoint to an implementation.
 
-| Model family | Model module | Complete `build_processor` route at this source pin |
-| --- | --- | --- |
-| AF2/OpenFold2 | Available | Available for the listed variants |
-| Boltz-1/2 structure prediction | Available | Available |
-| OpenFold3 | Available | Available |
-| Protenix-v2 and Boltz-2 affinity | Available | Requires a separate tokenizer, feature factory, and postprocessor |
+| Operation | Stable route |
+| --- | --- |
+| Listed AF2/OpenFold2 variants, Boltz-1/2 structure prediction, and OpenFold3 | BioIR 0.2.2 `build_processor` |
+| Protenix-v2 structure prediction | BioIR 0.2.2 `build_processor` with a reviewed local checkpoint. Use native Protenix when the operation requires native-only inference or output behavior. |
+| Boltz-2 ligand affinity | Native Boltz. BioIR 0.2.2 supplies the affinity model module only. |
+| RFD4-Proteina design inference | The current host uses native RFD4 or a separately qualified older BioIR pairing. BioIR 0.2.2 supplies a numerical engine for compatible hosts. |
 
-Its bundled protein pipelines consume caller-supplied unpaired alignments;
-paired alignments are optional for the listed complex pipelines. Templates are
-caller-supplied protein hits. MSA generation and template search require a
-separate preparation step. Declare a query-only alignment explicitly when that
-is the selected supported input posture, and record database/search identities
-when using generated alignments. Preserve chain mapping and input hashes at
-each handoff. These are BioIR pipeline contracts; other implementations of the
-same scientific model can have different preparation routes.
+[Stable support matrix](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/a7ab1d6455c2776a6f0f790da798555ac5d80bdb/docs/ref/support-matrix.md),
+[0.2.2 release notes](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/releases/tag/v0.2.2)
+
+Treat experimental workflows on upstream `main` as separate source builds.
+The reviewed snapshot exposes Boltz-2 affinity through its scoring workflow.
+[Upstream scoring workflow](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/a5ed897f7a7cc9ed27b4cadada8c97af469fc302/docs/ref/workflows.md#scoring)
+
+The stable structure pipelines consume caller-supplied alignments and protein
+template hits. Check unpaired and paired MSA requirements per model. Protenix-v2
+accepts protein inputs with optional paired and unpaired MSAs and requires
+mmCIF for supplied templates. Run MSA generation and template search as
+separate preparation steps. Record query-only alignments or sequence-only
+input where supported, plus the database and search identities for generated
+alignments. Preserve chain mapping and input hashes at each handoff.
 
 Multi-GPU `build_processor` execution uses independent replicas, each holding a
-full model on one GPU. Record worker count and input assignment; a replica
-configuration does not split one prediction across devices. Pin the installed
-wheel separately from a source-review commit.
+full model on one GPU. Record worker count and input assignment. Pin the
+installed wheel separately from a source-review commit.
 
 For BioIR OpenFold3, qualify feature `random_seed` and diffusion `sampling_seed`
 delivery separately using the [model-specific seed contract](../tools/bioir.md#openfold3-seed-delivery).
