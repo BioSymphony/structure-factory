@@ -8,28 +8,32 @@ stack.
 
 ## Public Status
 
-Reviewed 2026-09-22. The [pinned upstream README](https://github.com/bytedance/Protenix/blob/85767b811c40ed46e73a9b39519cf6bfca8701ba/README.md)
-contains conflicting weight notices: its v2 release section restricts transfer
-of v2 parameters, but its License section describes all parameters as Apache-2.0.
-The source code has an Apache-2.0 license. Resolve the exact checkpoint's terms
-before acquiring, running, hosting, or redistributing Protenix-v2 weights.
-The registry and public adapter record use `protenix_v2_weight_terms_review`.
+Reviewed December 2, 2026. The upstream v2 release notice describes the v2
+checkpoint as proprietary and restricts its transfer. The same README's
+general License section describes the code and model parameters as Apache-2.0.
+Resolve the exact checkpoint's terms before acquiring, running, hosting, or
+redistributing v2 weights. The registry and public adapter record use
+`protenix_v2_weight_terms_review`.
+[Protenix README](https://github.com/bytedance/Protenix/blob/85767b811c40ed46e73a9b39519cf6bfca8701ba/README.md),
+[BioIR checkpoint documentation](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/a7ab1d6455c2776a6f0f790da798555ac5d80bdb/docs/ref/model-weights.md)
 
 The public adapter also applies this review gate to an unqualified Protenix
 selection until its checkpoint identity is resolved. A v1 route needs its own
-explicit model and terms record. Record v1 and v2 as separate model identities. Runtime requirements include the
-source revision, parameter hash, MSA route, GPU, and validated adapter.
+explicit model and terms record. For each model, record the source revision,
+parameter hash, MSA route and GPU.
 
 ## Routes
 
-- Install the upstream package and run its CLI locally or in a reviewed GPU
-  container.
-- Bind the same CLI to a GPU VM, pod, serverless function, HPC job, or hosted
-  service.
+- Use the [BioIR](bioir.md) 0.2.2 `build_processor` route for supported
+  Protenix-v2 structure prediction with the authorized local checkpoint. Call BioIR from Python directly or
+  configure a binder-executor adapter for that operation.
+- Use native Protenix for v1, training-free guidance, the v2.0.0 recycled-pair
+  Monte Carlo dropout behavior, or native sample retention. Run its CLI in a
+  reviewed local or hosted GPU runtime.
 - Use `protenix-v2` for an exact published-stack arm. Record another model name
   as a deliberate variant or swap.
 
-The upstream command shape is `protenix pred -i <input.json> -o <output> -n
+The native command shape is `protenix pred -i <input.json> -o <output> -n
 protenix-v2`. Check the installed version's help before execution because the
 package and model catalog can change.
 

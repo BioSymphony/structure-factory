@@ -13,6 +13,250 @@
 # references/binder-execution-adapters.json for bundled binder execution.
 
 software:
+  ipsae2:
+    role: "directional_pae_interface_scoring"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/DunbrackLab/IPSAE2"
+    upstream_commit_sha: "3e959ee39c132decc41d0fd6ca272fd2519d2542"
+    upstream_release_tag: "v0.1.13"
+    primary_source_checked: "2026-12-02, source tag, package metadata, README and license"
+    license_class: "mit_source"
+    license_basis: "https://github.com/DunbrackLab/IPSAE2/blob/3e959ee39c132decc41d0fd6ca272fd2519d2542/LICENSE"
+    license_gate: "retain_attribution"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "CPU"
+    smoke_command: "ipsae --version"
+    runtime_artifacts: "Directional and grouped interface scores, PAE provenance, chain/token maps and scoring settings"
+    citation_notes: "Alpha 0.1.13; label_asym_id for mmCIF groups. Record direction, grouping and the minimum protein d0 (default 2 Å in 0.1.13)."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Coordinates require corresponding predicted PAE. Additional predictor readers are experimental."
+
+  hyinv:
+    role: "backbone_inverse_folding"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/Tencent-Hunyuan/Hyra-results"
+    upstream_commit_sha: "8a3581550df8f9a86657f9b82779fd134275f52a"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "mit_hyinv_package_apache_2_repository"
+    license_basis: "https://github.com/Tencent-Hunyuan/Hyra-results/blob/8a3581550df8f9a86657f9b82779fd134275f52a/AI4Science/hyinv/LICENSE ; repository-wide Apache-2.0 notice is separate from the MIT HyInv package."
+    license_gate: "retain_package_ProteinMPNN_and_dependency_notices"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "CPU reference or CUDA"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Designed FASTA, residue masks, seed, batch size, inference path and source/checkpoint hashes"
+    citation_notes: "AI4Science/hyinv; 1.96M parameters. FP32 reference, accelerated exact and BF16 paths have distinct numerical behavior."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "PDB N/CA/C/O inputs with fixed residues and multichain handling. ESMFold2 reward training makes independent refolding useful."
+
+  foldabs:
+    role: "antibody_task_specific_scoring"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/nohandsomewujun/FoldAbS"
+    upstream_commit_sha: "d35530281fb18afd01ac5f9407d41df8f77de961"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "mit_source_external_backbone_terms"
+    license_basis: "https://github.com/nohandsomewujun/FoldAbS/blob/d35530281fb18afd01ac5f9407d41df8f77de961/LICENSE"
+    license_gate: "review_task_head_Protenix_v1_and_ESM_2_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "CUDA for practical inference"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Task scores, normalization, supplied chain MSAs and head/backbone/config hashes"
+    citation_notes: "Specificity, affinity and developability heads use frozen Protenix-v1 features. Released tasks exclude solubility."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Obtain the exact task head and Protenix-v1 backbone separately; developability additionally requires ESM-2 650M. Preserve task-specific score scales."
+
+  partidesign:
+    role: "joint_molecular_identity_structure_design_and_interface_scoring"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/MegaGatlingPea/PartiDesign-official"
+    upstream_commit_sha: "38d3adc21e6e3d6ba63af58d2d0e253705d2dd3d"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "apache_2_source_and_project_model_metadata"
+    license_basis: "https://github.com/MegaGatlingPea/PartiDesign-official/blob/38d3adc21e6e3d6ba63af58d2d0e253705d2dd3d/LICENSE ; https://huggingface.co/api/models/MegaGatlingPea/PartiDesign/revision/a0ccb3b7b2e775d1364314f8bf35644ba0719e71 declares Apache-2.0 in project model metadata."
+    license_gate: "review_optional_backend_parameters_and_dependency_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "Linux NVIDIA; workload-specific qualification required"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Generated structures and identities, bond/motif maps, PartiScore and source/config/checkpoint hashes"
+    citation_notes: "Bonds, motifs and partial diffusion for selected molecular modalities. Qualify score scales and output contracts for each modality."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Project generation and scoring checkpoints have separate identities. Optional AF3, ESMFold2, Boltz-2 and Mol-1 assets retain their terms."
+    upstream_model_repo: "https://huggingface.co/MegaGatlingPea/PartiDesign"
+    upstream_model_sha: "a0ccb3b7b2e775d1364314f8bf35644ba0719e71"
+
+  proteocraft:
+    role: "gradient_proposal_and_verification_search"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/smiles724/ProteoCraft_v1"
+    upstream_commit_sha: "43e2c77290d15aaed935b7b7da41ed13a8d28719"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "apache_2_source_external_model_terms"
+    license_basis: "https://github.com/smiles724/ProteoCraft_v1/blob/43e2c77290d15aaed935b7b7da41ed13a8d28719/LICENSE"
+    license_gate: "review_exact_ESMFold2_and_runtime_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "NVIDIA; configuration-specific memory qualification required"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Search/proposal records, verifier budgets, final sequence/structure pairs and confidence"
+    citation_notes: "Released distribution uses ESMFold2. Include full-complex verifier calls in compute comparisons."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Two-stage tree search. Alternate ESMFold2 rescoring protocols remain in the same predictor family."
+
+  chaperone:
+    role: "structural_tool_interoperability"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/RosettaCommons/chaperone"
+    upstream_commit_sha: "2d3ac1e7ce8078e7b99ce1511940fda61c7198ae"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "mit_harness_component_specific_terms"
+    license_basis: "https://github.com/RosettaCommons/chaperone/blob/2d3ac1e7ce8078e7b99ce1511940fda61c7198ae/LICENSE"
+    license_gate: "review_selected_blocks_models_and_containers"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "Depends on selected blocks"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Dataframe lineage, selected block versions, structures, metrics and dispatch records"
+    citation_notes: "Dataframe blocks connect design and folding operations with local, Slurm and container configuration."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Harness terms are separate from wrapped component and model permissions."
+
+  rfdpoly:
+    role: "mixed_polymer_structural_generation"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_operation_qualification"
+    upstream_repo: "https://github.com/RosettaCommons/RFDpoly"
+    upstream_commit_sha: "afc9122a219baef3e5f3dffc478a55561f00eeb9"
+    primary_source_checked: "2026-11-10; pinned README and license notices"
+    license_class: "bsd_3_source_and_readme_referenced_weights"
+    license_basis: "https://github.com/RosettaCommons/RFDpoly/blob/afc9122a219baef3e5f3dffc478a55561f00eeb9/LICENSE.md"
+    license_gate: "review_PyRosetta_container_and_dependency_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "Upstream recommends 16 GB VRAM"
+    smoke_command: "adapter_required"
+    runtime_artifacts: "Mixed-polymer structures, polymer identity maps, conditioning and source/checkpoint hashes"
+    citation_notes: "2025 method for DNA/RNA/protein structural generation; reviewed as an inventory addition."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "BSD notice covers README-referenced weights. PyRosetta and container dependencies retain separate terms."
+
+  mol-1:
+    role: "all_atom_structure_prediction"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_checkpoint_terms_and_operation_review"
+    upstream_repo: "https://github.com/molence/Mol-1"
+    upstream_commit_sha: "e6e64866ee89640a91cef7ee777a85f1d8be03bb"
+    primary_source_checked: "2026-12-02; current main source, inference documentation and license notices; main identity unchanged from 2026-11-10"
+    license_class: "apache_2_code_checkpoint_terms_review_required"
+    license_basis: "https://github.com/molence/Mol-1/blob/e6e64866ee89640a91cef7ee777a85f1d8be03bb/LICENSE ; https://github.com/molence/Mol-1/issues/5#issuecomment-6574928682 states Apache-2.0 for weights; reply project authority unverified."
+    license_gate: "verify_authoritative_checkpoint_notice_and_dependency_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "CUDA; token-count and configuration-specific memory qualification required"
+    smoke_command: "mol pred --help"
+    runtime_artifacts: "Predicted CIF, summary/full confidence, token/chain maps and input/MSA/source/checkpoint/settings hashes"
+    citation_notes: "mol pred; full PAE is opt-in and token-indexed. Summary pLDDT is 0-100; chain/atom pLDDT is 0-1."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "Base checkpoint identity is mol-1-base; constraint conditioning belongs to a separate model. Missing protein MSAs can use the public ColabFold service."
+    checkpoint_bytes: 2393615173
+
+  mol-1-constraint:
+    role: "constraint_conditioned_all_atom_prediction"
+    image_family: "ai-design"
+    install_method: "pinned_source_after_checkpoint_terms_and_operation_review"
+    upstream_repo: "https://github.com/molence/Mol-1"
+    upstream_commit_sha: "9e85ad16b3d7031dd92c34d99f895ee65547038b"
+    primary_source_checked: "2026-12-02; current constraint branch, inference documentation and license notices; branch identity unchanged from 2026-11-10"
+    license_class: "apache_2_code_checkpoint_terms_review_required"
+    license_basis: "https://github.com/molence/Mol-1/blob/9e85ad16b3d7031dd92c34d99f895ee65547038b/LICENSE ; https://github.com/molence/Mol-1/issues/5#issuecomment-6574928682 states Apache-2.0 for weights; reply project authority unverified."
+    license_gate: "verify_authoritative_checkpoint_notice_and_dependency_terms"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "CUDA; token-count and configuration-specific memory qualification required"
+    smoke_command: "mol cpred --help"
+    runtime_artifacts: "Predicted CIF, summary/full confidence, token/chain maps and input/MSA/source/checkpoint/settings hashes"
+    citation_notes: "mol cpred; full PAE is opt-in and token-indexed. Summary pLDDT is 0-100; chain/atom pLDDT is 0-1."
+    status: "planned"
+    lane_binding: "Source-reviewed reference; adapter_required."
+    notes: "SITE, CONTACT and EXCLUSION guide prediction; measure satisfaction explicitly. Preserve the exact constraint source and checkpoint identity."
+    checkpoint_bytes: 2311106509
+
+  bioemu2:
+    role: "all_atom_structure_ensemble_sampling_and_time_lagged_propagation"
+    image_family: "ai-design"
+    install_method: "current_reviewed_source_and_model_revision_after_operation_qualification"
+    upstream_repo: "https://github.com/microsoft/bioemu2"
+    upstream_commit_sha: "8d4a2b7238716a94543ceaf411dfe32f99c1ae7c"
+    release_commit_sha: "0d58383376d717fa0192ac02629256f8aeda095a"
+    upstream_release_tag: "v0.1.0rc0"
+    upstream_model_repo: "https://huggingface.co/microsoft/bioemu2"
+    upstream_model_sha: "dd4b0c1b69984b68edcb6200a544213be4d75242"
+    primary_source_checked: "2026-12-02; current README, MODEL_CARD, LICENSE, NOTICES, release tag and official model metadata"
+    license_class: "mit_source_and_first_party_model_card"
+    license_basis: "https://github.com/microsoft/bioemu2/blob/8d4a2b7238716a94543ceaf411dfe32f99c1ae7c/LICENSE ; https://huggingface.co/microsoft/bioemu2/tree/dd4b0c1b69984b68edcb6200a544213be4d75242"
+    license_gate: "retain_attribution_and_third_party_notices"
+    runpod_fit: "provider_neutral_operation_qualification_required"
+    gpu_class: "Linux NVIDIA; CUDA13 for compute capability7.5+, separate CUDA12.6 Volta route; operation-specific memory measurement required"
+    smoke_command: "bioemu2 --help"
+    runtime_artifacts: "topology, all frames, physicality status, system/MSA/settings/source/model/environment identities, timing and artifact hashes"
+    citation_notes: "Uncalibrated structural ensembles; no quantitative affinity or absolute free-energy claim. Protein physicality does not validate ligand/nucleic-acid geometry or native-fold accuracy."
+    status: "planned"
+    lane_binding: "Native CLI and Python API. A binder-executor integration requires an adapter."
+    notes: "Equilibrium frames are independent samples. Record lag and starting structure for propagation. The reviewed source preserves formal charges in output CIFs."
+
+  rfd4-proteina:
+    role: "protein_sequence_structure_codesign"
+    image_family: "ai-design"
+    install_method: "current_reviewed_source_and_official_matched_model_bundle_after_operation_qualification"
+    upstream_repo: "https://github.com/RosettaCommons/RFD4-Proteina"
+    upstream_commit_sha: "db115afc6ebd9e00157e22151dda3dea94b8f183"
+    release_commit_sha: "bc004fe61811225b83ef5a815963dfed47dd3639"
+    upstream_release_tag: "v0.0.3"
+    upstream_model_repo: "https://huggingface.co/nvidia/RFD4-Proteina"
+    upstream_model_sha: "5ec66c399bf0b48727ab24e6b298dcf33864fa07"
+    primary_source_checked: "2026-12-02; current README, package metadata, source LICENSE, official model metadata and model card"
+    license_class: "bsd_3_clause_source_and_official_model"
+    license_basis: "https://github.com/RosettaCommons/RFD4-Proteina/blob/db115afc6ebd9e00157e22151dda3dea94b8f183/LICENSE ; https://huggingface.co/nvidia/RFD4-Proteina/tree/5ec66c399bf0b48727ab24e6b298dcf33864fa07"
+    license_gate: "retain_attribution_and_review_optional_models_metrics_datasets_and_hosted_services"
+    runpod_fit: "Native RFD4 CLI. The optional BioIR backend requires a compatible API and supported operation."
+    gpu_class: "PyPI 0.0.3 targets Python 3.12. Reviewed source supports Python 3.12–3.14. Check CUDA and GPU compatibility for the selected backend."
+    smoke_command: "rfd4-generate --help"
+    runtime_artifacts: "annotated inputs, generated sequence/coordinates, conditions and mappings, source/model/backend/settings identities, metrics, refolds, failures and hashes"
+    citation_notes: "Measure condition satisfaction, complete geometry and fixed-region preservation. Independent refolding and controls remain separate."
+    status: "planned"
+    lane_binding: "Native RFD4 CLI. Calling RFD4 through the binder executor requires an adapter."
+    notes: "RFD4 source db115af expects the BioIR 0.2.1 design API. BioIR 0.2.2 changed that API. Match the flow model, autoencoder, client, and backend before testing an accelerated operation."
+
+  openfold3-p2-ft-water-preview:
+    role: "protein_ligand_binding_site_water_cofolding_preview"
+    image_family: "ai-design"
+    install_method: "authenticated_openfold_portal_only"
+    upstream_repo: "https://github.com/aqlaboratory/openfold-3"
+    upstream_docs: "https://omsf.substack.com/p/bringing-water-into-biomolecular"
+    upstream_service: "https://portal.openfold.io/co-folding"
+    release_date: "2026-11-24"
+    model_parameters: "openfold3-p2-155k-water (Portal identity; checkpoint file unreleased)"
+    license_class: "verify_openfold3_water_preview_checkpoint_and_service_terms"
+    license_basis: "not-verifiable: reason=the water fine-tuning code, checkpoint, dataset and complete methods are unreleased and the announcement promises them for 2027; required_source=final checkpoint/model-card license plus current OpenFold Portal service and output terms"
+    license_gate: "review_exact_checkpoint_and_portal_terms_before_execution_automation_or_redistribution"
+    primary_source_checked: "2026-11-26; OMSF release note, OpenFold Portal query builder, OpenFold3 source registry and official OpenFold model listing"
+    runpod_fit: "unavailable_until_downloadable_assets_and_runtime_contract_exist"
+    gpu_class: "provider-hosted preview; backend allocation and requirements undisclosed"
+    smoke_command: "none; manual Portal query preparation only"
+    runtime_artifacts: "Portal query, job metadata, returned structure/confidence bundle and requested-water-count provenance"
+    citation_notes: "Record requested water count and its source, protein/ligand identities, seed, alignment posture, cutoff and assignment method; label crystal-derived counts as oracle information."
+    status: "planned"
+    lane_binding: "Available through the OpenFold Portal. The preview release describes a hosted interface."
+    notes: "Reported 1 Angstrom water recall improved while ligand-pose success regressed. Use only for exploratory hydration hypotheses, not affinity, occupancy, displacement-energy, activity, or selectivity claims."
+
   protonpottsmpnn:
     role: protonation_conditioned_inverse_folding
     image_family: ai-design
@@ -435,9 +679,11 @@ software:
     role: optimized_inference_runtime
     image_family: ai-design
     install_method: pinned_wheel_or_source_with_model_specific_adapter
-    pip_package: "bionemo-ir==0.1.0"
+    pip_package: "bionemo-ir==0.2.2"
     upstream_repo: "https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime"
-    primary_source_checked: "2026-09-21; upstream support matrix, prerequisites, model-weight documentation, LICENSE, THIRD_PARTY_NOTICES, and PyPI 0.1.0 metadata."
+    primary_source_checked: "2026-12-02, BioIR 0.2.2 release, wheel metadata and tagged support matrix"
+    upstream_commit_sha: "a7ab1d6455c2776a6f0f790da798555ac5d80bdb"
+    upstream_docs: "https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/a7ab1d6455c2776a6f0f790da798555ac5d80bdb/docs/ref/support-matrix.md"
     license_class: apache_2_code_with_third_party_and_checkpoint_terms
     license_gate: selected_checkpoint_and_redistribution_review
     runpod_fit: strong_on_compatible_linux_nvidia_runtime
@@ -446,7 +692,7 @@ software:
     runtime_artifacts: "runtime_manifest.json, checkpoint_manifest.json, predictions/, confidence_sidecars/, timing.json"
     citation_notes: "Record BioIR version, scientific model and checkpoint, source and asset hashes, input processor, confidence scale, hardware/runtime identity, and output hashes."
     status: planned
-    notes: "Runtime implementation beneath supported scientific model contracts. Complete build_processor pipelines are documented for AlphaFold2/OpenFold2 variants, Boltz-1/2, and OpenFold3. Protenix-v2 and Boltz-2 affinity expose model modules without complete pipelines."
+    notes: "Stable folding pipelines cover AF2/OpenFold2, Boltz-1/2, OpenFold3 and Protenix v2. RFD4-Proteina integrates a separate design backend. Boltz-2 affinity in 0.2.2 supplies a model module only."
   anthropic_optimization_kits:
     role: inference_acceleration_runtime_layer
     image_family: runtime_only
@@ -507,47 +753,34 @@ software:
     status: planned
     notes: "Verify current repo/license before packaging."
   opendde:
-    role: biomolecular_complex_prediction
+    role: biomolecular_structure_prediction_and_backbone_design
     image_family: ai-design
-    install_method: source_or_public_docker
+    install_method: pinned_native_package
+    pip_package: "opendde==2.0.0"
     upstream_repo: "https://github.com/aurekaresearch/OpenDDE"
-    upstream_commit_sha_observed_2026_07_05: "a72e9f655231660f8af0072dbdb8b2a54f3fbd3c"
-    docker_image: "aurekaresearch/opendde:v1"
-    docker_tag_digest_observed_2026_07_05: "sha256:a9404f76df1cd965a80447ee30c9c440af48b199581d9bd44ee157c18109a9d6"
+    upstream_commit_sha: "19bd569566c62e19879f1fd7cf77b55490336b69"
+    upstream_release_tag: "v2.0.0"
     upstream_model_repo: "https://huggingface.co/aurekaresearch/OpenDDE"
-    upstream_model_repo_commit_observed_2026_07_05: "eddd563ce96571f784012edd8f045181c8f8627d"
-    released_checkpoints: "opendde.pt, opendde_abag.pt"
-    checkpoint_sizes_observed_2026_07_05: "opendde.pt ~2.5GB; opendde_abag.pt ~2.5GB"
-    common_runtime_size_observed_2026_07_05: "~0.65GB before search databases"
-    license_class: open_source_apache_2_reported_by_repo
-    license_gate: verify_current_terms_and_weight_posture
-    runpod_fit: strong_after_no_search_canary
-    gpu_class: "RTX 4090/L40S for canaries; 4x GPU for Fold-CP distributed route"
-    smoke_command: "opendde doctor && opendde --help"
-    runtime_artifacts: "opendde_predictions/, opendde_manifest.json, summary_confidence.json, full_data.json when --need_atom_confidence true"
-    citation_notes: "Record repo commit, Docker digest or source install route, Hugging Face model commit, checkpoint hashes, input JSON, MSA/template posture, and confidence sidecars."
+    upstream_model_sha: "e37b53cd1a703bb96a51daa48981126721768369"
+    wheel_sha256: "35fe1aef16862c7a206d51a159c43598692812d11e0680c9c602524a1ff9a1c4"
+    prediction_checkpoint_repo_path: "checkpoints/v2/opendde_v2.pt"
+    prediction_checkpoint_sha256: "7befb64c6007abc3c76bad105e9bb9ab44130eab937e82b85d4f65d4662fe492"
+    design_checkpoint_repo_path: "checkpoints/v2/opendde_v2_co.pt"
     weights_cache_default: "$OPENDDE_ROOT_DIR/checkpoint"
-    weights_cache_env_var: "OPENDDE_ROOT_DIR"
-    weights_source: "Hugging Face aurekaresearch/OpenDDE; opendde.pt default, opendde_abag.pt selected with --load_checkpoint_path."
-    status: planned
-    notes: |
-      AlphaFold-3-style all-atom prediction/cofold lane for proteins, DNA,
-      RNA, ligands, ions, explicit covalent bonds, and antibody-antigen
-      canaries. Use as an orthogonal validator next to Boltz, Chai-1,
-      AF2-Multimer, and ESMFold2, not as a generator.
+    design_checkpoint_sha256: "230f9e30e3075ab31d8ccc8fabc27042b78f82d4c58202d435ddd5681c82c27d"
+    primary_source_checked: "2026-12-02, tagged source and PyPI 2.0.0, model repository and current v2 weight terms"
+    license_class: apache_2_code_and_v1_weights_community_license_v2_weights
+    license_basis: "https://github.com/aurekaresearch/OpenDDE/blob/c6e3cdb41795fed8948e68999991c8779a642131/LICENSE-OpenDDE-v2.md"
+    license_gate: verify_current_terms_and_weight_posture
+    runpod_fit: native_gpu_runtime
+    gpu_class: "Optional OpenDDE-Kernel extra targets Linux x86_64, CUDA 13, PyTorch 2.12, and NVIDIA compute capability 8.0 or newer."
+    smoke_command: "opendde doctor"
+    runtime_artifacts: "Predicted CIF, summary confidence, optional full confidence arrays, chain and token mapping"
+    citation_notes: "Record source and checkpoint revisions, input and MSA identities, settings, and confidence outputs."
+    status: gated
+    lane_binding: "Use the upstream CLI directly. Calling it through the binder executor requires a configured adapter."
+    notes: "OpenDDE v2 prediction and masked backbone design use different checkpoints. Version 2 removed Fold-CP. Protein MSA search can contact an external service."
 
-      Start with a no-search public protein canary:
-      --use_msa false --use_template false --use_rna_msa false. Promote to
-      MSA/template/RNA-MSA only after database, HMMER/Kalign, and public/private
-      sequence posture are declared. Do not send private sequences to the public
-      ColabFold-compatible MMseqs2 service.
-
-      The reviewed source path loads PyTorch and pickle-based runtime artifacts,
-      including the model checkpoint and RDKit CCD cache. Execution-ready
-      provider packets must pin URL, remote ETag/Xet hash where available, local
-      SHA-256, and byte size before loading. For ipSAE-style rescoring, run with
-      --need_atom_confidence true and preserve the full_data JSON; summary-only
-      output is scalar confidence, not a complete interface sidecar bundle.
   alphafold3:
     role: biomolecular_prediction
     image_family: ai-design

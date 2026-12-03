@@ -6,8 +6,11 @@ description: Select structural biology tools, call configured adapters, chain st
 # BioSymphony Structure Factory
 
 Use the tool knowledge base to select methods for a target, accession, or
-screening request. Call configured tools through the CLI or installed platform
-skills, connect stage outputs, and compare structures and candidate rankings.
+screening request. For direct execution, follow the linked upstream setup in
+the user's environment, check the installed version and entry point, then run
+the native CLI or Python API. Use an installed platform skill when it provides
+the selected interface. Check the returned structures and confidence files
+before passing them to the next method.
 
 ## Start with the requested outcome
 
@@ -95,14 +98,17 @@ For a comparison round:
 6. After output verification, use `closeout`, `calibrate-controls` for a measured
    primary metric, and `round-decision` to apply the stopping rule.
 
-BindCraft2 requires its own adapter. For an accelerated tool, retain the
+Calling BindCraft2 through the binder executor requires its own adapter. For an accelerated tool, retain the
 scientific model and checkpoint identity, and compare against its stock runtime
 before using speed or numerical-equivalence claims.
 
 ## Execute and verify
 
 Use `bsf binder-lane adapter` for one configured tool and `execute` for a
-prepared adapter chain. The public `run` command exercises a synthetic fixture.
+prepared adapter chain. Use `bsf binder-lane adapters --workspace .` to inspect
+the available bindings. For a selection marked `adapter_required`, your agent
+can run the upstream tool directly or supply a binding for execution through
+`bsf`. The public `run` command exercises a synthetic fixture.
 For each adapter handoff, name the source output and downstream input binding;
 `execute` checks the files before it starts dependent stages. Call installed
 platform skills through the agent and verify their declared outputs separately.

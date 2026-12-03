@@ -40,8 +40,10 @@ by method. Investigate predictor disagreement and propose the next experiment
 to resolve it.
 ```
 
-The comparison contract guides candidate quotas, native sequence handling,
-and assessment settings. The execution guide covers tool setup and handoffs.
+Your agent can run these methods in their native environments. The comparison
+contract sets the candidate quotas and shared assessment. To run the full
+comparison through the binder executor, configure the tools and roles in its
+capability ledger and supply command bindings for the selected stages.
 [Comparison contract](docs/binder-comparison-contract.md), [Execution guide](docs/binder-lane-round.md)
 
 ## How The Tools Work Together
@@ -77,13 +79,13 @@ software and model identities for reproducible runs.
 
 | Scientific task | Tools and method guides | Outputs to pass downstream |
 | --- | --- | --- |
-| Generate protein designs | [RFdiffusion3](tools/rfdiffusion3.md), [Genie3](tools/genie3-peptides.md), [BindCraft2](tools/bindcraft2.md), [BoltzGen](tools/boltzgen.md), [Proteina-Complexa](tools/proteina-complexa.md) | Backbones or sequence-structure pairs for independent assessment |
+| Generate protein designs | [RFdiffusion3](tools/rfdiffusion3.md), [Genie3](tools/genie3-peptides.md), [BindCraft2](tools/bindcraft2.md), [BoltzGen](tools/boltzgen.md), [Proteina-Complexa](tools/proteina-complexa.md), [RFD4-Proteina](tools/rfd4-proteina.md) | Backbones or sequence-structure pairs for independent assessment |
 | Design helical or cyclic peptides | [HelixDiff](tools/helixdiff.md), [PepGLAD](tools/pepglad.md), [RFpeptides](tools/rfpeptides.md), [EvoBind](tools/evobind.md) | Peptide candidates for format-aware refolding and interface review |
 | Design sequences for a backbone | [ProteinMPNN](tools/proteinmpnn.md), [MoMPNN](tools/mompnn.md), [ProtonPottsMPNN](tools/protonpottsmpnn.md) | Sequences for prediction, property comparisons, or protonation studies |
 | Explore flexible targets or switching proteins | [GuideFlip](tools/guideflip.md), [SwitchCraft](tools/switchcraft.md) | Sequence and structure hypotheses for evaluation across target or ligand states |
 | Score and evolve antibody sequences | [CoSiNE](tools/cosine.md) | Variant scores and proposed sequences for structural evaluation |
-| Predict structures or complexes | [Boltz](tools/boltz.md), [Chai](tools/chai.md), [ESMFold2](tools/esmfold2.md), [OpenFold3](tools/openfold3.md), [Protenix](tools/protenix.md) | Structures and confidence data for comparison, scoring, and review |
-| Sample alternative conformations | [BioEmu](tools/bioemu.md), [SimpleFold](tools/simplefold.md) | Monomer ensembles for comparing flexibility and conformations |
+| Predict structures or complexes | [Boltz](tools/boltz.md), [Chai](tools/chai.md), [ESMFold2](tools/esmfold2.md), [OpenFold3](tools/openfold3.md), [Mol-1](tools/mol-1.md), [Protenix](tools/protenix.md), [OpenDDE v2](tools/opendde.md) | Structures and confidence data for comparison, scoring, and review |
+| Sample alternative conformations | [BioEmu](tools/bioemu.md), [BioEmu2](tools/bioemu2.md), [SimpleFold](tools/simplefold.md) | Ensembles for comparing flexibility and conformations within each model's supported molecular scope |
 | Assess interfaces and qualify filters | [ipSAE and DockQ in the scoring stack](tools/cofold-scoring-stack.md), [binder filtering](tools/binder-filtering.md), [refinement stack](tools/refinement-stack.md) | Interface scores, reference comparisons, filter decisions, and failure rows |
 | Prioritize compounds and review poses | [MolPAL](tools/molpal.md), [PoseBusters](tools/posebusters.md), [PLACER](tools/placer.md), [protein-ligand scorers](tools/ligand-affinity.md) | Acquisition batches, pose checks, local ensembles, and endpoint-specific scores |
 | Compare and render structures | [ChimeraX](tools/chimerax-peptide-viz.md), [MolViewSpec](tools/molviewspec.md) | Structure overlays, figures, and reusable molecular views |
@@ -128,11 +130,14 @@ context. [Boltz](tools/boltz.md), [Agent use cases](docs/use-cases.md),
 
 ## How Your Agent Calls And Chains Tools
 
-Your agent reads the relevant cards, checks the selected runtime, and prepares
-the tool bindings. An adapter declares a command, typed inputs, and expected
-outputs. The command can run a scientific program or call an API, container,
-cloud service, or scheduler. An installed platform skill gives the agent another
-way to operate a tool and return the declared stage outputs.
+Your agent can follow a tool card to install the upstream package, run its CLI
+or Python API in your environment, and check the resulting files. For example,
+the OpenDDE card links its native installer and shows how to check the setup.
+An installed platform skill can also operate a tool and return its outputs.
+
+Use an adapter when you want `bsf binder-lane` to launch the operation and
+check its outputs. An adapter specifies the executable, its arguments, the
+inputs to supply, and the files the command should produce.
 
 | Operation | What Structure Factory provides |
 | --- | --- |
@@ -142,12 +147,13 @@ way to operate a tool and return the declared stage outputs.
 | Chain configured tools | `bsf binder-lane prepare-execution` binds a plan to adapters. `bsf binder-lane execute` runs the prepared commands in dependency order and verifies file handoffs |
 | Check results and continue | `closeout` checks artifacts, `coverage-check` accounts for candidate-stage outcomes, and `round-decision` evaluates the next round against the agreed limits |
 
-The bundled command bindings cover local Boltz, supplied-backbone input, status
-filtering, and diversity filtering. For a record marked `adapter_required`, have
-the agent configure and validate the selected installation or client, then supply
-its adapter. Chai and both ESMFold2 variants require that binding for execution
-through `bsf binder-lane`. Tool-specific installation and compatibility details
-live in their cards. [Adapter registry](references/binder-execution-adapters.json),
+Structure Factory ships one binding for the installed `boltz predict` command
+and three helpers for supplied backbones, status filtering, and diversity
+filtering. The default Boltz binding uses the installed model default.
+Explicit Boltz-1 and Boltz-2 selections each need their own binding. To rescore
+using full PAE, configure the native prediction to write that file and verify
+it before scoring. For records marked `adapter_required`, your agent can use
+the upstream interface directly or supply a binding for the selected operation. [Adapter registry](references/binder-execution-adapters.json),
 [Adapter guide](docs/binder-lane-round.md#run-tools-through-adapters)
 
 Ask your agent to resolve routine setup and input-format issues within your
@@ -186,7 +192,7 @@ schema. Use it as a starting contract for your selected experiment.
 ## Inspect Or Run The Repo Yourself
 
 Use `bsf doctor .` to check a checkout and `bsf binder-lane adapters --workspace .`
-to inspect command bindings. Follow the local tour for CLI installation.
+to list adapter status. The execution registry contains the exact arguments and supported variants. Follow the local tour for CLI installation.
 [CLI reference](docs/cli-reference.md), [Local CLI tour](docs/quickstart-tour.md),
 [Agent setup](docs/skill-install.md), [FAQ](docs/faq.md), [Glossary](docs/glossary.md)
 

@@ -8,6 +8,31 @@ This is engineering guidance, not legal advice. Mentioning a tool in public docs
 
 For result-boundary vocabulary that tool outputs may support, see [`result-boundaries.md`](result-boundaries.md).
 
+## Model and software terms
+
+Sources reviewed November 10 through December 2, 2026. Check the terms for the specific checkpoint and operation you select.
+
+| Tool | Source And Model Terms | Dependencies Or Required Review |
+| --- | --- | --- |
+| [OpenDDE 2.0.0](https://github.com/BioSymphony/structure-factory/blob/main/tools/opendde.md) | Apache-2.0 code and v1 weights. The v2 weights and their derivatives use the [OpenDDE-v2 Community License](https://github.com/aurekaresearch/OpenDDE/blob/c6e3cdb41795fed8948e68999991c8779a642131/LICENSE-OpenDDE-v2.md). | Check the license sections for redistribution, acknowledgment in publications, and external model services as applicable. |
+| [ipSAE2](https://github.com/BioSymphony/structure-factory/blob/main/tools/ipsae2.md) | [MIT](https://github.com/DunbrackLab/IPSAE2/blob/3e959ee39c132decc41d0fd6ca272fd2519d2542/LICENSE) source | Retain attribution and the exact scoring version. |
+| [BioEmu2](https://github.com/BioSymphony/structure-factory/blob/main/tools/bioemu2.md) | [MIT source and model card](https://github.com/microsoft/bioemu2/blob/8d4a2b7238716a94543ceaf411dfe32f99c1ae7c/LICENSE) | Retain the third-party notices for the selected dependencies. |
+| [RFD4-Proteina](https://github.com/BioSymphony/structure-factory/blob/main/tools/rfd4-proteina.md) | [BSD-3-Clause source](https://github.com/RosettaCommons/RFD4-Proteina/blob/db115afc6ebd9e00157e22151dda3dea94b8f183/LICENSE) and official model metadata | Review optional refolding models, metrics, datasets, hosted services, and dependencies separately. |
+| [OpenFold3 P2 water preview](https://github.com/BioSymphony/structure-factory/blob/main/tools/openfold3-water.md) | Base OpenFold3 terms do not establish terms for the unreleased preview checkpoint or Portal outputs | Review final checkpoint/model-card and current Portal service/output terms before execution, automation, or redistribution. |
+| HyInv | [MIT package](https://github.com/Tencent-Hunyuan/Hyra-results/blob/8a3581550df8f9a86657f9b82779fd134275f52a/AI4Science/hyinv/LICENSE); repository-wide Apache-2.0 notice is separate | Retain package and ProteinMPNN notices. |
+| FoldAbS | [MIT source](https://github.com/nohandsomewujun/FoldAbS/blob/d35530281fb18afd01ac5f9407d41df8f77de961/LICENSE) with released task heads | Review exact heads, Protenix-v1 and ESM-2 assets separately. |
+| PartiDesign / PartiScore | [Apache-2.0 source](https://github.com/MegaGatlingPea/PartiDesign-official/blob/38d3adc21e6e3d6ba63af58d2d0e253705d2dd3d/LICENSE) and [project model metadata](https://huggingface.co/api/models/MegaGatlingPea/PartiDesign/revision/a0ccb3b7b2e775d1364314f8bf35644ba0719e71) | Optional AF3, Mol-1 and other backend assets retain their terms. |
+| ProteoCraft | [Apache-2.0 source](https://github.com/smiles724/ProteoCraft_v1/blob/43e2c77290d15aaed935b7b7da41ed13a8d28719/LICENSE) | Record the selected ESMFold2 and runtime terms. |
+| Chaperone | [MIT orchestration code](https://github.com/RosettaCommons/chaperone/blob/2d3ac1e7ce8078e7b99ce1511940fda61c7198ae/LICENSE) | Review each selected block, model and container. |
+| RFDpoly | [BSD source and named weights](https://github.com/RosettaCommons/RFDpoly/blob/afc9122a219baef3e5f3dffc478a55561f00eeb9/LICENSE.md) | PyRosetta and container dependencies retain separate terms. |
+| [Mol-1 Base And Constraint](https://github.com/BioSymphony/structure-factory/blob/main/tools/mol-1.md) | Apache-2.0 source; the parameter-license reply's project authority is unverified | Obtain authoritative terms for the selected checkpoint and retain reference-cache notices. |
+
+LocalFold uses Beer-Ware for its code. FastPLMs uses Apache-2.0 for source,
+and its ESMFold2-300 and -600 model cards specify MIT. AF3x v0.3.0 uses
+Apache-2.0 for its code and the AlphaFold 3 terms for parameters and outputs.
+[AF3x license and terms](https://github.com/KosinskiLab/af3x/blob/b66ff65936b910aa7cb63f9e04141df4de29e944/README.md#licence-and-terms),
+[tool and model sources](https://github.com/BioSymphony/structure-factory/blob/main/docs/tool-and-skill-radar.md#browser-and-conditioned-prediction-sources).
+
 [ProtonPottsMPNN](https://github.com/BioSymphony/structure-factory/blob/main/tools/protonpottsmpnn.md) records MIT-authored code and
 checkpoints with BSD-3-Clause Foundry; external labeling and refolding components
 retain separate terms. [MoMPNN](https://github.com/BioSymphony/structure-factory/blob/main/tools/mompnn.md) documents checkpoint inference
@@ -64,7 +89,7 @@ These are the default candidates for ambitious no-license-application demos, sub
 - Boltz/Boltz-2, pinned to PyPI 2.2.1 in the registry.
 - Chai-1, with current upstream Apache-2.0 code and weights. Pin and recheck on upgrades, and record MSA-server/privacy posture.
 - Biohub ESMFold2, ESMFold2-Fast, and ESMC-6B local-weight routes. The registry records the stable `esm==3.4.1.post1` package and a reviewed MIT source posture with third-party notices. These routes remain `planned` and `adapter_required` until the current package interface, Python/Torch runtime, weight-cache posture, and adapter pass a dry run. A Biohub API route has separate service terms, acceptable-use, budget, and data-handling review.
-- BioNeMo Inference Runtime 0.1.0 code, subject to its third-party notices, runtime component terms, exact checkpoint terms, and a model-specific adapter. A runtime does not change the selected scientific model or checkpoint.
+- BioNeMo Inference Runtime 0.2.2 provides optimized implementations under Apache-2.0. Each checkpoint and runtime dependency retains its own terms. See the [tagged support matrix](https://github.com/NVIDIA-BioNeMo/BioNeMo-Inference-Runtime/blob/a7ab1d6455c2776a6f0f790da798555ac5d80bdb/docs/ref/support-matrix.md) for model and pipeline coverage.
 - PATCHR code, subject to dependency and checkpoint review. Exact coordinate preservation is a measured output property because boundary refinement can move observed atoms near repaired junctions.
 - OpenMM.
 - GROMACS.
